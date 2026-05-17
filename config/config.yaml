@@ -1,0 +1,67 @@
+# Single source of tunables. Override any value with env var ASSISTANT__<SECTION>__<KEY>.
+assistant:
+  name: "Jarvis"
+  workspace: "~/.jarvis/workspace"     # tools are confined here
+  data_dir: "~/.jarvis"               # sqlite + logs live here
+  push_to_talk: true                  # if true, wake word is bypassed (Phase 1)
+
+audio:
+  input_device: null                  # null = system default
+  output_device: null
+  sample_rate: 16000                  # mic capture rate (Hz)
+  frame_ms: 20                        # mic block size in ms (webrtcvad needs 10/20/30)
+
+vad:
+  aggressiveness: 2                   # 0..3 (webrtcvad)
+  start_ms: 150                       # voiced run to trigger speech start
+  endpoint_ms: 700                    # silence run to end an utterance
+  preroll_ms: 300                     # audio kept before trigger (avoid clipping)
+  barge_in_ms: 400                    # voiced run during SPEAKING => interrupt
+  energy_floor: 250                   # RMS gate (int16) to reject quiet noise
+  barge_in_energy: 1800               # higher RMS gate so the assistant's own
+                                      # speaker output doesn't self-interrupt
+  barge_in_grace_ms: 700              # ignore mic right after speech starts
+
+stt:
+  model: "small.en"                   # tiny.en|base.en|small.en|distil-large-v3
+  device: "cpu"                       # cpu | cuda
+  compute_type: "int8"                # int8 | int8_float16 | float16
+  language: "en"
+  beam_size_partial: 1
+  beam_size_final: 5
+
+llm:
+  host: "http://127.0.0.1:11434"
+  model: "mistral:latest"             # 7.2B Q4_K_M, tools-capable, already pulled
+  # low-latency / low-RAM alt (also installed): ASSISTANT__LLM__MODEL=llama3.2:latest
+  keep_alive: "-1"                    # keep model resident
+  num_ctx: 4096                       # mistral supports up to 32k if you need it
+  temperature: 0.4
+  num_predict: 350
+  max_tool_iters: 4
+  tools_enabled: false                # mistral can't do structured tool calls;
+                                      # set true with model=llama3.2:latest
+
+tts:
+  engine: "piper"
+  voice_model: "~/.jarvis/voices/en_US-lessac-medium.onnx"
+  sample_rate: 22050
+
+wakeword:
+  enabled: false                      # Phase 2; PTT default
+  model: "hey_jarvis"
+  threshold: 0.5
+
+memory:
+  embed_model: "mxbai-embed-large"    # already pulled; 1024-dim (not 768)
+  embed_dim: 1024
+  stm_max_turns: 12                   # turns kept verbatim in prompt
+  retrieval_k: 5
+  retention_days: 90
+
+server:
+  host: "127.0.0.1"
+  port: 8765
+
+logging:
+  level: "INFO"

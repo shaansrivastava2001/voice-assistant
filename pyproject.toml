@@ -1,0 +1,13 @@
+[project]
+name = "jarvis-voice-assistant"
+version = "0.1.0"
+description = "Local offline-first voice assistant (Ollama + faster-whisper + Piper + SQLite)"
+requires-python = ">=3.10"
+readme = "README.md"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

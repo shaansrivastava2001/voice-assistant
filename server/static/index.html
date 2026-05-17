@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Jarvis</title>
+<style>
+  :root{color-scheme:dark}
+  body{font:15px/1.5 ui-sans-serif,system-ui;margin:0;background:#0b0e14;color:#e6e6e6}
+  header{padding:16px 24px;border-bottom:1px solid #1c2230;display:flex;
+    align-items:center;gap:16px}
+  #orb{width:18px;height:18px;border-radius:50%;background:#3b82f6;
+    box-shadow:0 0 16px #3b82f6;transition:.2s}
+  #orb.listening{background:#22c55e;box-shadow:0 0 18px #22c55e}
+  #orb.thinking{background:#eab308;box-shadow:0 0 18px #eab308}
+  #orb.speaking{background:#a855f7;box-shadow:0 0 18px #a855f7;
+    animation:pulse 1s infinite}
+  @keyframes pulse{50%{transform:scale(1.35)}}
+  main{max-width:760px;margin:24px auto;padding:0 24px}
+  .turn{margin:14px 0;padding:10px 14px;border-radius:10px}
+  .user{background:#16223a}.assistant{background:#1a2030}
+  .role{font-size:12px;opacity:.6;margin-bottom:2px}
+  #partial{opacity:.55;font-style:italic;min-height:1.2em}
+  button{background:#3b82f6;color:#fff;border:0;padding:10px 18px;
+    border-radius:8px;font-size:15px;cursor:pointer}
+  button.stop{background:#ef4444}
+  footer{position:fixed;bottom:0;left:0;right:0;padding:14px 24px;
+    border-top:1px solid #1c2230;background:#0b0e14;display:flex;gap:12px}
+  #lat{margin-left:auto;font-size:12px;opacity:.6}
+</style>
+</head>
+<body>
+<header><div id="orb"></div><b>Jarvis</b><span id="state">idle</span></header>
+<main><div id="log"></div><div id="partial"></div></main>
+<footer>
+  <button id="talk">🎙 Talk</button>
+  <button id="stopb" class="stop">⏹ Stop</button>
+  <span id="lat"></span>
+</footer>
+<script>
+const ws = new WebSocket(`ws://${location.host}/ws`);
+const log = document.getElementById('log');
+const orb = document.getElementById('orb');
+const stEl = document.getElementById('state');
+const partial = document.getElementById('partial');
+let cur = null;
+
+function add(role, text){
+  const d = document.createElement('div');
+  d.className = 'turn ' + role;
+  d.innerHTML = `<div class="role">${role}</div><div class="body"></div>`;
+  d.querySelector('.body').textContent = text;
+  log.appendChild(d); window.scrollTo(0, 1e9);
+  return d.querySelector('.body');
+}
+ws.onmessage = (e) => {
+  const {type, data} = JSON.parse(e.data);
+  if (type === 'state'){ orb.className = data; stEl.textContent = data;
+    if (data !== 'speaking') cur = null; }
+  else if (type === 'partial'){ partial.textContent = data; }
+  else if (type === 'final'){ partial.textContent=''; add('user', data); }
+  else if (type === 'token'){ if(!cur) cur = add('assistant','');
+    cur.textContent += data; }
+  else if (type === 'latency'){
+    document.getElementById('lat').textContent = JSON.stringify(data); }
+};
+document.getElementById('talk').onclick =
+  () => ws.send(JSON.stringify({cmd:'talk'}));
+document.getElementById('stopb').onclick =
+  () => ws.send(JSON.stringify({cmd:'stop'}));
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+# --- Core ---
+numpy>=1.26
+pyyaml>=6.0
+pydantic>=2.6
+httpx>=0.27
+
+# --- Audio I/O ---
+sounddevice>=0.4.6      # PortAudio bindings (mic + speaker)
+webrtcvad>=2.0.10       # voice activity detection
+setuptools<81           # webrtcvad imports pkg_resources, removed in setuptools 81+ / py3.13
+
+# --- Speech-to-text ---
+faster-whisper>=1.0.3   # CTranslate2 Whisper
+
+# --- Text-to-speech ---
+piper-tts>=1.2.0        # Piper neural TTS (onnxruntime)
+
+# --- Wake word (optional, Phase 2) ---
+openwakeword>=0.6.0
+
+# --- Server / UI (optional) ---
+fastapi>=0.110
+uvicorn[standard]>=0.29
+websockets>=12.0
+
+# --- Tools (optional, Phase 4) ---
+# playwright>=1.43      # install separately: playwright install chromium
