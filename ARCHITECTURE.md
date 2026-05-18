@@ -1,6 +1,6 @@
-# Jarvis — Local Voice Assistant: Architecture & Engineering Guide
+# Swift — Local Voice Assistant: Architecture & Engineering Guide
 
-A fully local, offline-first, Jarvis-style voice assistant. Python + Ollama +
+Swift — a fully local, offline-first voice assistant. Python + Ollama +
 faster-whisper + Piper + **SQLite only** (no vector DB).
 
 Target machine for this guide: Apple Silicon (arm64) macOS, but every decision

@@ -18,13 +18,14 @@ log = logging.getLogger("vad")
 class Endpointer:
     def __init__(self, sample_rate: int, frame_ms: int, aggressiveness: int,
                  start_ms: int, endpoint_ms: int, preroll_ms: int,
-                 energy_floor: int) -> None:
+                 energy_floor: int, max_utterance_ms: int = 15000) -> None:
         self.vad = webrtcvad.Vad(aggressiveness)
         self.sample_rate = sample_rate
         self.frame_ms = frame_ms
         self.energy_floor = energy_floor
         self.start_frames = max(1, start_ms // frame_ms)
         self.end_frames = max(1, endpoint_ms // frame_ms)
+        self.max_frames = max(1, max_utterance_ms // frame_ms)
         self.preroll = collections.deque(maxlen=max(1, preroll_ms // frame_ms))
         self._reset()
 
@@ -65,10 +66,13 @@ class Endpointer:
             self.silence_run = 0
         else:
             self.silence_run += 1
-            if self.silence_run >= self.end_frames:
-                utterance = b"".join(self.buf)
-                log.debug("speech end (%d ms)",
-                          len(self.buf) * self.frame_ms)
-                self._reset()
-                return utterance
+
+        ended = self.silence_run >= self.end_frames
+        capped = len(self.buf) >= self.max_frames  # hard stop: noisy room
+        if ended or capped:
+            utterance = b"".join(self.buf)
+            log.debug("speech end (%d ms%s)", len(self.buf) * self.frame_ms,
+                      ", capped" if capped and not ended else "")
+            self._reset()
+            return utterance
         return None

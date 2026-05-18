@@ -14,7 +14,7 @@ from .logging_setup import setup_logging
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(prog="jarvis")
+    ap = argparse.ArgumentParser(prog="swift")
     ap.add_argument("--config", default=None)
     ap.add_argument("--server", action="store_true",
                     help="run the web dashboard instead of the CLI loop")

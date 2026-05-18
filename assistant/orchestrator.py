@@ -51,7 +51,7 @@ class Orchestrator:
         self.vad = Endpointer(
             cfg.audio.sample_rate, cfg.audio.frame_ms, cfg.vad.aggressiveness,
             cfg.vad.start_ms, cfg.vad.endpoint_ms, cfg.vad.preroll_ms,
-            cfg.vad.energy_floor)
+            cfg.vad.energy_floor, cfg.vad.max_utterance_ms)
         self.stt = WhisperSTT(cfg.stt.model, cfg.stt.device,
                               cfg.stt.compute_type, cfg.stt.language,
                               cfg.stt.beam_size_partial, cfg.stt.beam_size_final)

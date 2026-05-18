@@ -1,4 +1,4 @@
-# Jarvis — Local Voice Assistant
+# Swift — Local Voice Assistant
 
 Fully local, offline-first voice assistant. Python + Ollama + faster-whisper +
 Piper + **SQLite only** (no vector DB). Streaming STT→LLM→TTS with barge-in.

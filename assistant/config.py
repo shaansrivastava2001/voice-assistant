@@ -10,9 +10,9 @@ from pydantic import BaseModel, Field
 
 
 class AssistantCfg(BaseModel):
-    name: str = "Jarvis"
-    workspace: str = "~/.jarvis/workspace"
-    data_dir: str = "~/.jarvis"
+    name: str = "Swift"
+    workspace: str = "~/.swift/workspace"
+    data_dir: str = "~/.swift"
     push_to_talk: bool = True
 
 
@@ -24,12 +24,13 @@ class AudioCfg(BaseModel):
 
 
 class VadCfg(BaseModel):
-    aggressiveness: int = 2
+    aggressiveness: int = 3
     start_ms: int = 150
-    endpoint_ms: int = 700
+    endpoint_ms: int = 500
+    max_utterance_ms: int = 15000
     preroll_ms: int = 300
     barge_in_ms: int = 400
-    energy_floor: int = 250
+    energy_floor: int = 400
     barge_in_energy: int = 1800   # RMS gate for barge-in vs speaker echo
     barge_in_grace_ms: int = 700  # ignore mic just after assistant starts talking
 
@@ -56,13 +57,14 @@ class LlmCfg(BaseModel):
 
 class TtsCfg(BaseModel):
     engine: str = "piper"
-    voice_model: str = "~/.jarvis/voices/en_US-lessac-medium.onnx"
+    voice_model: str = "~/.swift/voices/en_US-lessac-medium.onnx"
     sample_rate: int = 22050
 
 
 class WakeCfg(BaseModel):
     enabled: bool = False
-    model: str = "hey_jarvis"
+    model: str = "hey_jarvis"  # openWakeWord pretrained asset id (not the
+                               # assistant name); only used if enabled=True
     threshold: float = 0.5
 
 

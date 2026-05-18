@@ -1,5 +1,5 @@
 [project]
-name = "jarvis-voice-assistant"
+name = "swift-voice-assistant"
 version = "0.1.0"
 description = "Local offline-first voice assistant (Ollama + faster-whisper + Piper + SQLite)"
 requires-python = ">=3.10"

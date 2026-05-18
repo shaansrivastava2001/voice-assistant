@@ -5,7 +5,7 @@ set -euo pipefail
 # Defaults match models already present on this machine — pull is idempotent.
 LLM="${LLM_MODEL:-mistral:latest}"
 EMBED="${EMBED_MODEL:-mxbai-embed-large}"
-VOICE_DIR="${HOME}/.jarvis/voices"
+VOICE_DIR="${HOME}/.swift/voices"
 VOICE="en_US-lessac-medium"
 BASE="https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium"
 

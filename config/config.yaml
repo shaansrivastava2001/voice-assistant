@@ -1,8 +1,8 @@
 # Single source of tunables. Override any value with env var ASSISTANT__<SECTION>__<KEY>.
 assistant:
-  name: "Jarvis"
-  workspace: "~/.jarvis/workspace"     # tools are confined here
-  data_dir: "~/.jarvis"               # sqlite + logs live here
+  name: "Swift"
+  workspace: "~/.swift/workspace"     # tools are confined here
+  data_dir: "~/.swift"               # sqlite + logs live here
   push_to_talk: true                  # if true, wake word is bypassed (Phase 1)
 
 audio:
@@ -12,12 +12,14 @@ audio:
   frame_ms: 20                        # mic block size in ms (webrtcvad needs 10/20/30)
 
 vad:
-  aggressiveness: 2                   # 0..3 (webrtcvad)
+  aggressiveness: 3                   # 0..3; 3 = strictest non-speech rejection
   start_ms: 150                       # voiced run to trigger speech start
-  endpoint_ms: 700                    # silence run to end an utterance
+  endpoint_ms: 500                    # silence run to end an utterance (snappy)
+  max_utterance_ms: 15000             # hard cap: never listen longer than this
   preroll_ms: 300                     # audio kept before trigger (avoid clipping)
   barge_in_ms: 400                    # voiced run during SPEAKING => interrupt
-  energy_floor: 250                   # RMS gate (int16) to reject quiet noise
+  energy_floor: 400                   # RMS gate: trailing quiet noise = silence
+                                      # so the endpoint actually fires
   barge_in_energy: 1800               # higher RMS gate so the assistant's own
                                       # speaker output doesn't self-interrupt
   barge_in_grace_ms: 700              # ignore mic right after speech starts
@@ -44,12 +46,14 @@ llm:
 
 tts:
   engine: "piper"
-  voice_model: "~/.jarvis/voices/en_US-lessac-medium.onnx"
+  voice_model: "~/.swift/voices/en_US-lessac-medium.onnx"
   sample_rate: 22050
 
 wakeword:
   enabled: false                      # Phase 2; PTT default
-  model: "hey_jarvis"
+  model: "hey_jarvis"                 # openWakeWord pretrained asset id, NOT
+                                      # the assistant name; only if enabled
+
   threshold: 0.5
 
 memory:

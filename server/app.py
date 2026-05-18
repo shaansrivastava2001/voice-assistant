@@ -20,7 +20,7 @@ _STATIC = Path(__file__).parent / "static"
 def create_app(cfg: Config) -> FastAPI:
     from assistant.orchestrator import Orchestrator
 
-    app = FastAPI(title="Jarvis")
+    app = FastAPI(title="Swift")
     clients: set[WebSocket] = set()
     loop_holder: dict[str, asyncio.AbstractEventLoop] = {}
 

@@ -9,7 +9,7 @@ from pathlib import Path
 
 from .registry import registry
 
-_WORKSPACE = Path.home() / ".jarvis" / "workspace"
+_WORKSPACE = Path.home() / ".swift" / "workspace"
 
 
 def configure(workspace: Path) -> None:
